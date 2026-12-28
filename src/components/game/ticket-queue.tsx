@@ -30,11 +30,12 @@ export function TicketQueue({
   }
 
   return (
-    <div
-      className="flex gap-2 overflow-x-auto px-1.5 py-2 -mx-1.5 -my-1.5 snap-x snap-mandatory"
-      role="listbox"
-      aria-label="Active customer order tickets"
-    >
+    <div className="cafe-ticket-rail pt-1.5">
+      <div
+        className="flex gap-2 overflow-x-auto px-1.5 py-2 -mx-1.5 -my-1.5 snap-x snap-mandatory"
+        role="listbox"
+        aria-label="Active customer order tickets"
+      >
       {tickets.map((ticket) => {
         const recipe = RECIPES[ticket.drinkId];
         const selected = ticket.id === selectedTicketId;
@@ -94,7 +95,7 @@ export function TicketQueue({
 
             {/* Drink name + Size/Temp */}
             <div className="mt-0.5 flex items-baseline justify-between gap-1.5">
-              <span className="truncate text-sm font-extrabold leading-tight text-[var(--cafe-ink)]">
+              <span className="font-cafe-display truncate text-sm font-bold leading-tight text-[var(--cafe-ink)]">
                 {recipe.shortName}
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--cafe-chip)] px-1.5 py-0.5 text-[11px] font-extrabold text-[var(--cafe-ink)]">
@@ -143,6 +144,7 @@ export function TicketQueue({
           </button>
         );
       })}
+      </div>
     </div>
   );
 }

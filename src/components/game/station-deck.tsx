@@ -99,7 +99,7 @@ export function StationDeck(props: StationDeckProps) {
   };
 
   const btnBase =
-    "min-h-[46px] min-w-[44px] flex items-center justify-center gap-1.5 rounded-xl border-2 px-2.5 py-2 text-xs font-bold transition-all duration-150 active:scale-[0.96] disabled:opacity-45 disabled:cursor-not-allowed select-none";
+    "min-h-[46px] min-w-[44px] flex items-center justify-center gap-1.5 rounded-xl border-2 px-2.5 py-2 text-xs font-bold shadow-[0_2px_0_rgba(43,24,14,0.09)] transition-all duration-150 active:translate-y-[1px] active:scale-[0.97] active:shadow-none disabled:opacity-45 disabled:cursor-not-allowed select-none";
   const btnIdle =
     "border-[var(--cafe-border)] bg-[var(--cafe-surface)] text-[var(--cafe-ink)] hover:border-[var(--cafe-primary)]/60";
   const btnActive =

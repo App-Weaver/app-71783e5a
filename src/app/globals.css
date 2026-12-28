@@ -6,36 +6,57 @@
   --primary: #c25e1a;
 
   /* Default Cozy Wood Cafe Theme */
-  --cafe-bg: #f5ece0;
-  --cafe-surface: #fffbf5;
-  --cafe-mat: #f0e3d1;
-  --cafe-border: #dcc7ad;
+  --cafe-bg: #f3e6d3;
+  --cafe-surface: #fffaf2;
+  --cafe-mat: #ebd8be;
+  --cafe-border: #d4b592;
   --cafe-ink: #2b180e;
-  --cafe-muted: #6f533e;
-  --cafe-primary: #c25e1a;
-  --cafe-chip: #ead7bf;
+  --cafe-muted: #6f513b;
+  --cafe-primary: #b85316;
+  --cafe-chip: #e6cfa9;
+  --cafe-awning-a: #9e3d1e;
+  --cafe-awning-b: #fbf1e2;
+  --cafe-brass: #c9923b;
+  --cafe-chalk: #261b16;
+  --cafe-chalk-ink: #fbf2e4;
+  --cafe-wood-a: #e8d2b4;
+  --cafe-wood-b: #dec19d;
 }
 
 [data-cafe-theme="matcha_minimal"] {
-  --cafe-bg: #eef3ec;
+  --cafe-bg: #ebf2e8;
   --cafe-surface: #fcfefb;
-  --cafe-mat: #e2ece0;
-  --cafe-border: #c5d6c2;
+  --cafe-mat: #dfebdc;
+  --cafe-border: #bfd4bc;
   --cafe-ink: #1a2d22;
   --cafe-muted: #4b6554;
   --cafe-primary: #2f7d4e;
-  --cafe-chip: #d4e4d1;
+  --cafe-chip: #d1e3cd;
+  --cafe-awning-a: #2f6d47;
+  --cafe-awning-b: #f6fbf4;
+  --cafe-brass: #b88c46;
+  --cafe-chalk: #1c2c22;
+  --cafe-chalk-ink: #f3faf1;
+  --cafe-wood-a: #dce9d8;
+  --cafe-wood-b: #d0e1cb;
 }
 
 [data-cafe-theme="night_espresso"] {
-  --cafe-bg: #181310;
-  --cafe-surface: #251e19;
-  --cafe-mat: #1f1915;
-  --cafe-border: #3f3229;
-  --cafe-ink: #f7efe5;
-  --cafe-muted: #bfa995;
+  --cafe-bg: #17110d;
+  --cafe-surface: #261d17;
+  --cafe-mat: #1f1712;
+  --cafe-border: #47362a;
+  --cafe-ink: #f8efe3;
+  --cafe-muted: #c2aa94;
   --cafe-primary: #d97706;
-  --cafe-chip: #362a22;
+  --cafe-chip: #382a20;
+  --cafe-awning-a: #7c2d12;
+  --cafe-awning-b: #2b1f18;
+  --cafe-brass: #d99b3e;
+  --cafe-chalk: #120d0a;
+  --cafe-chalk-ink: #fdecc8;
+  --cafe-wood-a: #241b15;
+  --cafe-wood-b: #1b130e;
 }
 
 @theme inline {
@@ -216,6 +237,96 @@ body {
   animation:
     ticket-pop-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both,
     tutorial-glow 1.15s ease-in-out 300ms infinite;
+}
+
+.font-cafe-display {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+}
+
+.cafe-room-bg {
+  background-color: var(--cafe-bg);
+  background-image:
+    radial-gradient(ellipse 85% 40% at 50% 0%, rgba(255, 206, 134, 0.28), transparent 68%),
+    radial-gradient(circle at 12% 85%, rgba(194, 94, 26, 0.08), transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(201, 146, 59, 0.09), transparent 45%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 28px,
+      rgba(111, 81, 59, 0.035) 28px,
+      rgba(111, 81, 59, 0.035) 29px
+    );
+}
+
+.cafe-awning {
+  height: 10px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--cafe-awning-a) 0px,
+    var(--cafe-awning-a) 22px,
+    var(--cafe-awning-b) 22px,
+    var(--cafe-awning-b) 44px
+  );
+  box-shadow: 0 2px 6px rgba(43, 24, 14, 0.16);
+}
+
+.cafe-wood-counter {
+  background-color: var(--cafe-mat);
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(255, 232, 194, 0.45), transparent 66%),
+    repeating-linear-gradient(
+      180deg,
+      var(--cafe-wood-a) 0px,
+      var(--cafe-wood-a) 18px,
+      var(--cafe-wood-b) 18px,
+      var(--cafe-wood-b) 20px
+    );
+  box-shadow:
+    inset 0 2px 8px rgba(43, 24, 14, 0.1),
+    0 6px 18px rgba(43, 24, 14, 0.07);
+}
+
+.cafe-chalkboard {
+  background: var(--cafe-chalk);
+  color: var(--cafe-chalk-ink);
+  border: 1.5px solid var(--cafe-brass);
+  box-shadow:
+    inset 0 1px 4px rgba(0, 0, 0, 0.35),
+    0 2px 6px rgba(43, 24, 14, 0.14);
+}
+
+.cafe-ticket-rail {
+  position: relative;
+}
+
+.cafe-ticket-rail::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 2px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--cafe-brass), transparent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+@keyframes fairy-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.cafe-fairy-bulb {
+  animation: fairy-twinkle 2.8s ease-in-out infinite;
+  box-shadow: 0 0 8px 2px rgba(251, 191, 36, 0.65);
 }
 
 @media (prefers-reduced-motion: reduce) {

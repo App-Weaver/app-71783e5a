@@ -42,11 +42,12 @@ export function ModalSheet({
       }}
     >
       <div
-        className={`animate-sheet-in flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-3xl border border-[var(--cafe-border)] bg-[var(--cafe-surface)] text-[var(--cafe-ink)] shadow-2xl md:rounded-3xl ${maxWidthClass}`}
+        className={`animate-sheet-in flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-3xl border-2 border-[var(--cafe-border)] bg-[var(--cafe-surface)] text-[var(--cafe-ink)] shadow-2xl md:rounded-3xl ${maxWidthClass}`}
       >
+        <div className="cafe-awning shrink-0" aria-hidden="true" />
         <div className="flex items-center justify-between gap-3 border-b border-[var(--cafe-border)] px-5 py-3.5">
           <div className="min-w-0">
-            <h2 className="truncate text-base font-extrabold tracking-tight">{title}</h2>
+            <h2 className="font-cafe-display truncate text-lg font-bold tracking-tight">{title}</h2>
             {subtitle && (
               <p className="truncate text-xs text-[var(--cafe-muted)]">{subtitle}</p>
             )}

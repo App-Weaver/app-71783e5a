@@ -5,14 +5,17 @@ import Link from "next/link";
 import {
   BookOpen,
   Calendar,
+  Coffee,
   Coins,
   Flame,
   Infinity as InfinityIcon,
   Layers,
   LogIn,
+  Menu,
   Pause,
   Play,
   ShoppingBag,
+  Smartphone,
   Trophy,
   User,
   Volume2,
@@ -65,6 +68,7 @@ import { CupPreview } from "./cup-preview";
 import { LeaderboardModal } from "./leaderboard-modal";
 import { LevelSelectModal } from "./level-select-modal";
 import { MistakeToast, type MistakeNotice } from "./mistake-toast";
+import { ModalSheet } from "./modal-sheet";
 import { RecipeSheet } from "./recipe-sheet";
 import { ShiftSummaryModal } from "./shift-summary-modal";
 import { StationDeck } from "./station-deck";
@@ -209,6 +213,7 @@ export function BrewRushGame() {
   const [hitStop, setHitStop] = useState(false);
 
   // Modals
+  const [showCafeMenu, setShowCafeMenu] = useState(false);
   const [showRecipes, setShowRecipes] = useState(false);
   const [showLevels, setShowLevels] = useState(false);
   const [showShop, setShowShop] = useState(false);
@@ -709,7 +714,7 @@ export function BrewRushGame() {
   // Live simulation tick (100ms)
   useEffect(() => {
     if (phase !== "playing") return;
-    const modalOpen = showRecipes || showLevels || showShop || showLeaderboard;
+    const modalOpen = showCafeMenu || showRecipes || showLevels || showShop || showLeaderboard;
     if (modalOpen) return;
 
     const interval = setInterval(() => {
@@ -781,6 +786,7 @@ export function BrewRushGame() {
     progress.hapticsEnabled,
     progress.muted,
     showBanner,
+    showCafeMenu,
     showLeaderboard,
     showLevels,
     showRecipes,
@@ -1238,57 +1244,62 @@ export function BrewRushGame() {
   return (
     <div
       data-cafe-theme={progress.activeTheme}
-      className="cafe-theme flex min-h-dvh flex-col bg-[var(--cafe-bg)] text-[var(--cafe-ink)] transition-colors duration-300"
+      className="cafe-theme cafe-room-bg flex min-h-dvh flex-col text-[var(--cafe-ink)] transition-colors duration-300"
     >
-      {/* Slim Top HUD */}
-      <header className="sticky top-0 z-30 border-b border-[var(--cafe-border)] bg-[var(--cafe-surface)]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2">
+      {/* Cozy Cafe Awning & Clean Top Header */}
+      <header className="sticky top-0 z-30 border-b-2 border-[var(--cafe-border)] bg-[var(--cafe-surface)]/95 shadow-sm backdrop-blur-md">
+        {/* Striped Cafe Awning */}
+        <div className="cafe-awning w-full" aria-hidden="true" />
+        {/* Warm Hanging Fairy Lights */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none mx-auto flex max-w-5xl items-center justify-around px-6 pt-1"
+        >
+          {[0, 0.4, 0.8, 1.2, 1.6, 2.0, 2.4, 0.6, 1.4].map((delay, idx) => (
+            <span
+              key={idx}
+              className="cafe-fairy-bulb h-1.5 w-1.5 rounded-full bg-amber-300"
+              style={{ animationDelay: `${delay}s` }}
+            />
+          ))}
+        </div>
+
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 pb-2 pt-1">
           {/* Brand + Coins */}
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--cafe-primary)] text-white shadow-sm">
-              <Flame className="h-5 w-5" aria-hidden="true" />
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--cafe-brass)]/70 bg-[var(--cafe-primary)] text-amber-50 shadow-sm">
+              <Coffee className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="truncate text-sm font-extrabold tracking-tight sm:text-base">
-                  Brew Rush
-                </h1>
-                <span className="hidden rounded-md bg-[var(--cafe-mat)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--cafe-muted)] sm:inline">
-                  {mode === "daily"
-                    ? `Daily · ${localDateKey}`
-                    : mode === "tutorial"
-                      ? "Barista Tutorial"
-                      : mode === "zen"
-                        ? "Zen Mode"
-                        : `Lv.${levelNum} ${activeConfig.name}`}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-[11px] font-extrabold text-amber-700">
+              <h1 className="font-cafe-display truncate text-base font-bold leading-tight tracking-tight sm:text-lg">
+                Brew Rush
+              </h1>
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-700 dark:text-amber-400">
                 <span className="inline-flex items-center gap-1">
-                  <Coins className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                  <Coins className="h-3 w-3 text-amber-600" aria-hidden="true" />
                   {progress.coins.toLocaleString()}
                 </span>
                 {combo >= 2 && (
-                  <span className="rounded-full bg-emerald-600 px-1.5 py-0.2 text-[10px] text-white animate-pop-in">
-                    {combo}× Combo
+                  <span className="rounded-full bg-emerald-600 px-1.5 text-[10px] font-extrabold text-white animate-pop-in">
+                    {combo}×
                   </span>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Shift Timer + Goal Pill */}
+          {/* Cozy Chalkboard Score + Timer Pill */}
           {phase !== "ready" && (
-            <div className="flex items-center gap-2 rounded-xl border border-[var(--cafe-border)] bg-[var(--cafe-mat)] px-2.5 py-1">
+            <div className="cafe-chalkboard flex items-center gap-2 rounded-2xl px-3 py-1">
               <div className="text-right">
                 <div className="text-xs font-extrabold tabular-nums">
                   {score.toLocaleString()} pts
                 </div>
                 {mode !== "zen" && (
-                  <div className="h-1 w-14 overflow-hidden rounded-full bg-black/10">
+                  <div className="mt-0.5 h-1 w-14 overflow-hidden rounded-full bg-white/15">
                     <div
                       className={`h-full rounded-full transition-all ${
-                        goalPct >= 100 ? "bg-emerald-600" : "bg-[var(--cafe-primary)]"
+                        goalPct >= 100 ? "bg-emerald-400" : "bg-amber-400"
                       }`}
                       style={{ width: `${goalPct}%` }}
                     />
@@ -1296,12 +1307,12 @@ export function BrewRushGame() {
                 )}
               </div>
               <div
-                className={`rounded-lg px-2 py-1 text-xs font-extrabold tabular-nums ${
+                className={`rounded-lg px-2 py-0.5 text-xs font-extrabold tabular-nums ${
                   isRelaxedMode
-                    ? "bg-emerald-600/15 text-emerald-700"
+                    ? "bg-emerald-500/25 text-emerald-200"
                     : timeLeft <= 15
                       ? "bg-red-600 text-white animate-pulse"
-                      : "bg-[var(--cafe-surface)] text-[var(--cafe-ink)]"
+                      : "bg-white/12 text-amber-100"
                 }`}
               >
                 {formattedTime}
@@ -1309,74 +1320,29 @@ export function BrewRushGame() {
             </div>
           )}
 
-          {/* Action Icon Buttons */}
-          <div className="flex items-center gap-1">
-            {phase === "playing" && (
-              <button
-                type="button"
-                onClick={() => setPhase("paused")}
-                aria-label="Pause shift"
-                title="Pause"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--cafe-border)] bg-[var(--cafe-mat)] text-[var(--cafe-ink)] hover:border-[var(--cafe-primary)]"
-              >
-                <Pause className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
+          {/* Streamlined 2-Button Controls: Recipes + Cafe Menu */}
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setShowRecipes(true)}
-              aria-label="Recipe Cheat Sheet"
-              title="Recipes (R)"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--cafe-border)] bg-[var(--cafe-mat)] text-[var(--cafe-ink)] hover:border-[var(--cafe-primary)]"
+              aria-label="Recipe Book"
+              title="Recipe Book (R)"
+              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border-2 border-[var(--cafe-border)] bg-[var(--cafe-mat)] px-2.5 text-xs font-extrabold text-[var(--cafe-ink)] shadow-[0_2px_0_rgba(43,24,14,0.08)] transition-all hover:border-[var(--cafe-primary)] active:translate-y-[1px] active:shadow-none"
             >
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              <BookOpen className="h-4 w-4 text-[var(--cafe-primary)]" aria-hidden="true" />
+              <span className="hidden sm:inline">Recipes</span>
             </button>
             <button
               type="button"
-              onClick={() => setShowLevels(true)}
-              aria-label="Shifts and Modes"
-              title="Levels & Modes"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--cafe-border)] bg-[var(--cafe-mat)] text-[var(--cafe-ink)] hover:border-[var(--cafe-primary)]"
+              onClick={() => setShowCafeMenu(true)}
+              aria-label="Open Cafe Menu"
+              title="Cafe Menu"
+              className="relative flex h-10 items-center justify-center gap-1.5 rounded-xl border-2 border-[var(--cafe-border)] bg-[var(--cafe-mat)] px-2.5 text-xs font-extrabold text-[var(--cafe-ink)] shadow-[0_2px_0_rgba(43,24,14,0.08)] transition-all hover:border-[var(--cafe-primary)] active:translate-y-[1px] active:shadow-none"
             >
-              <Layers className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowShop(true)}
-              aria-label="Upgrades Shop"
-              title="Upgrades Shop"
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--cafe-border)] bg-[var(--cafe-mat)] text-[var(--cafe-ink)] hover:border-[var(--cafe-primary)]"
-            >
-              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              <Menu className="h-4 w-4 text-[var(--cafe-primary)]" aria-hidden="true" />
+              <span className="hidden sm:inline">Menu</span>
               {closestUnlock?.canAfford && (
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setLeaderboardInitialTab(mode === "daily" ? "daily" : "all_time");
-                setShowLeaderboard(true);
-              }}
-              aria-label="Leaderboard and Profile"
-              title="Leaderboard & Profile"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--cafe-border)] bg-[var(--cafe-mat)] text-[var(--cafe-ink)] hover:border-[var(--cafe-primary)]"
-            >
-              <Trophy className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setProgress((prev) => ({ ...prev, muted: !prev.muted }))
-              }
-              aria-label={progress.muted ? "Unmute sound" : "Mute sound"}
-              title={progress.muted ? "Unmute" : "Mute"}
-              className="hidden h-10 w-10 items-center justify-center rounded-xl border border-[var(--cafe-border)] bg-[var(--cafe-mat)] text-[var(--cafe-ink)] hover:border-[var(--cafe-primary)] sm:flex"
-            >
-              {progress.muted ? (
-                <VolumeX className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Volume2 className="h-4 w-4" aria-hidden="true" />
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-[var(--cafe-mat)]" />
               )}
             </button>
           </div>
@@ -1646,6 +1612,127 @@ export function BrewRushGame() {
       </main>
 
       {/* Modals & Bottom Sheets */}
+      <ModalSheet
+        open={showCafeMenu}
+        onClose={() => setShowCafeMenu(false)}
+        title="Cafe Menu"
+        subtitle={
+          mode === "daily"
+            ? `Daily Shift · ${localDateKey}`
+            : mode === "tutorial"
+              ? "Barista Tutorial · Guided Zen"
+              : mode === "zen"
+                ? "Endless Zen Bar · Full 12-Drink Menu"
+                : `Level ${levelNum} · ${activeConfig.name}`
+        }
+        maxWidthClass="md:max-w-sm"
+      >
+        <div className="space-y-2">
+          {phase === "playing" && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowCafeMenu(false);
+                setPhase("paused");
+              }}
+              className="flex min-h-[48px] w-full items-center justify-between rounded-2xl border-2 border-[var(--cafe-border)] bg-[var(--cafe-mat)] px-4 py-2.5 text-left text-sm font-bold text-[var(--cafe-ink)] transition-all hover:border-[var(--cafe-primary)] active:scale-[0.98]"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Pause className="h-4 w-4 text-[var(--cafe-primary)]" aria-hidden="true" />
+                Pause Shift
+              </span>
+              <span className="text-xs text-[var(--cafe-muted)]">Take a breather</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowCafeMenu(false);
+              setShowLevels(true);
+            }}
+            className="flex min-h-[48px] w-full items-center justify-between rounded-2xl border-2 border-[var(--cafe-border)] bg-[var(--cafe-mat)] px-4 py-2.5 text-left text-sm font-bold text-[var(--cafe-ink)] transition-all hover:border-[var(--cafe-primary)] active:scale-[0.98]"
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <Layers className="h-4 w-4 text-[var(--cafe-primary)]" aria-hidden="true" />
+              Shifts &amp; Modes
+            </span>
+            <span className="text-xs text-[var(--cafe-muted)]">Tutorial · Campaign · Zen</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowCafeMenu(false);
+              setShowShop(true);
+            }}
+            className="flex min-h-[48px] w-full items-center justify-between rounded-2xl border-2 border-[var(--cafe-border)] bg-[var(--cafe-mat)] px-4 py-2.5 text-left text-sm font-bold text-[var(--cafe-ink)] transition-all hover:border-[var(--cafe-primary)] active:scale-[0.98]"
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <ShoppingBag className="h-4 w-4 text-[var(--cafe-primary)]" aria-hidden="true" />
+              Upgrades &amp; Themes
+            </span>
+            {closestUnlock?.canAfford ? (
+              <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                Upgrade ready
+              </span>
+            ) : (
+              <span className="text-xs font-bold text-amber-700">
+                {progress.coins.toLocaleString()} coins
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowCafeMenu(false);
+              setLeaderboardInitialTab(mode === "daily" ? "daily" : "all_time");
+              setShowLeaderboard(true);
+            }}
+            className="flex min-h-[48px] w-full items-center justify-between rounded-2xl border-2 border-[var(--cafe-border)] bg-[var(--cafe-mat)] px-4 py-2.5 text-left text-sm font-bold text-[var(--cafe-ink)] transition-all hover:border-[var(--cafe-primary)] active:scale-[0.98]"
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <Trophy className="h-4 w-4 text-amber-600" aria-hidden="true" />
+              Leaderboard &amp; Profile
+            </span>
+            <span className="text-xs text-[var(--cafe-muted)]">Daily &amp; All-Time</span>
+          </button>
+
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() =>
+                setProgress((prev) => ({ ...prev, muted: !prev.muted }))
+              }
+              className="flex min-h-[46px] items-center justify-center gap-2 rounded-2xl border-2 border-[var(--cafe-border)] bg-[var(--cafe-surface)] px-3 text-xs font-bold text-[var(--cafe-ink)] transition-all hover:border-[var(--cafe-primary)] active:scale-[0.98]"
+            >
+              {progress.muted ? (
+                <VolumeX className="h-4 w-4 text-[var(--cafe-muted)]" aria-hidden="true" />
+              ) : (
+                <Volume2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+              )}
+              <span>{progress.muted ? "Sound: Off" : "Sound: On"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setProgress((prev) => ({ ...prev, hapticsEnabled: !prev.hapticsEnabled }))
+              }
+              className="flex min-h-[46px] items-center justify-center gap-2 rounded-2xl border-2 border-[var(--cafe-border)] bg-[var(--cafe-surface)] px-3 text-xs font-bold text-[var(--cafe-ink)] transition-all hover:border-[var(--cafe-primary)] active:scale-[0.98]"
+            >
+              <Smartphone
+                className={`h-4 w-4 ${
+                  progress.hapticsEnabled ? "text-emerald-600" : "text-[var(--cafe-muted)]"
+                }`}
+                aria-hidden="true"
+              />
+              <span>{progress.hapticsEnabled ? "Haptics: On" : "Haptics: Off"}</span>
+            </button>
+          </div>
+        </div>
+      </ModalSheet>
+
       <RecipeSheet
         open={showRecipes}
         onClose={() => setShowRecipes(false)}

@@ -136,10 +136,24 @@ export function CupPreview({
 
   return (
     <div
-      className={`relative flex flex-col items-center justify-center rounded-2xl border border-[var(--cafe-border)] bg-[var(--cafe-mat)] px-3 py-2.5 shadow-inner transition-transform ${
+      className={`cafe-wood-counter relative flex flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-[var(--cafe-border)] px-3 py-3 transition-transform ${
         shake ? "animate-micro-shake" : ""
       } ${hitStop ? "scale-[1.015]" : ""}`}
     >
+      {/* Subtle brass corner studs for espresso bar counter feel */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-[var(--cafe-brass)]/70"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-[var(--cafe-brass)]/70"
+      />
+      {/* Warm woven coaster beneath cup */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-10 h-5 w-36 rounded-full border border-[var(--cafe-brass)]/35 bg-[var(--cafe-surface)]/45 shadow-inner"
+      />
       {/* Floating feedback banner */}
       {feedbackBanner && (
         <div
