@@ -119,13 +119,13 @@ export function getDailyShiftConfig(dateKey: string): DailyShiftConfig {
     durationSec: 110,
     maxTickets: 4,
     spawnIntervalSec: 8,
-    basePatienceSec: 40,
+    basePatienceSec: 32,
     drinks: preset.drinks,
     allowedSizes: ["S", "M", "L"],
     allowedTemps: preset.allowedTemps,
     modifiers: preset.modifiers,
     maxModifiersPerOrder: preset.maxModifiers,
-    starThresholds: [1350, 2300, 3400],
+    starThresholds: [2700, 4600, 6800],
     completionBonusCoins: 140,
     walkoutLimit: 3,
   };
@@ -215,7 +215,7 @@ export function generateOrderTicket(
     }
   }
 
-  const complexityBonusSec = modifiers.length * 3.5 + (recipe.specialty ? 4 : 0);
+  const complexityBonusSec = modifiers.length * 2.8 + (recipe.specialty ? 3 : 0);
   const maxPatience = Math.round(
     (config.basePatienceSec + complexityBonusSec) / options.patienceDrainMult,
   );
