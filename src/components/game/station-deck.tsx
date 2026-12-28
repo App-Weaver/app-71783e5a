@@ -26,6 +26,7 @@ interface StationDeckProps {
   cup: CupState;
   isBrewing: boolean;
   canServe: boolean;
+  isTutorial?: boolean;
   hintTab: StationTab | "serve" | null;
   hintTarget: string | null;
   hintText: string | null;
@@ -59,6 +60,7 @@ export function StationDeck(props: StationDeckProps) {
     cup,
     isBrewing,
     canServe,
+    isTutorial = false,
     hintTab,
     hintTarget,
     hintText,
@@ -283,7 +285,13 @@ export function StationDeck(props: StationDeckProps) {
     <div className="flex flex-col gap-2.5">
       {/* Diegetic onboarding hint strip (non-modal, subtle) */}
       {hintText && (
-        <div className="flex items-center justify-center gap-1.5 rounded-xl bg-[var(--cafe-primary)]/12 px-3 py-1.5 text-center text-xs font-bold text-[var(--cafe-primary)]">
+        <div
+          className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold ${
+            isTutorial
+              ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
+              : "bg-[var(--cafe-primary)]/12 text-[var(--cafe-primary)]"
+          }`}
+        >
           <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Next step: {hintText}</span>
         </div>
@@ -294,7 +302,7 @@ export function StationDeck(props: StationDeckProps) {
         <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Cafe stations">
           {TABS.map((tab) => {
             const isSelected = activeTab === tab.id;
-            const isHinted = hintTab === tab.id && !isSelected;
+            const isHinted = hintTab === tab.id;
             return (
               <button
                 key={tab.id}
@@ -303,11 +311,15 @@ export function StationDeck(props: StationDeckProps) {
                 aria-selected={isSelected}
                 onClick={() => onChangeTab(tab.id)}
                 className={`relative min-h-[44px] rounded-xl border-2 px-1.5 py-1.5 text-[11px] font-extrabold transition-all active:scale-[0.97] ${
-                  isSelected
-                    ? "border-[var(--cafe-primary)] bg-[var(--cafe-primary)] text-white shadow-sm"
-                    : isHinted
-                      ? "border-[var(--cafe-primary)] bg-[var(--cafe-surface)] text-[var(--cafe-primary)] animate-pulse"
-                      : "border-[var(--cafe-border)] bg-[var(--cafe-surface)] text-[var(--cafe-ink)]"
+                  isTutorial && isHinted
+                    ? isSelected
+                      ? "border-emerald-500 bg-[var(--cafe-primary)] text-white ring-2 ring-emerald-500/45 shadow-sm animate-tutorial-glow"
+                      : "border-emerald-500 bg-emerald-500/10 text-emerald-700 ring-2 ring-emerald-500/45 animate-tutorial-glow"
+                    : isSelected
+                      ? "border-[var(--cafe-primary)] bg-[var(--cafe-primary)] text-white shadow-sm"
+                      : isHinted
+                        ? "border-[var(--cafe-primary)] bg-[var(--cafe-surface)] text-[var(--cafe-primary)] animate-pulse"
+                        : "border-[var(--cafe-border)] bg-[var(--cafe-surface)] text-[var(--cafe-ink)]"
                 }`}
               >
                 <span className="block truncate">{tab.label}</span>
@@ -338,9 +350,11 @@ export function StationDeck(props: StationDeckProps) {
       {/* Desktop / Tablet expanded side-by-side console (>= 768px) */}
       <div className="hidden md:grid md:grid-cols-2 md:gap-2.5">
         <div
-          className={`rounded-2xl border bg-[var(--cafe-mat)] p-3 ${
+          className={`rounded-2xl border-2 bg-[var(--cafe-mat)] p-3 transition-all ${
             hintTab === "cups"
-              ? "border-[var(--cafe-primary)] ring-2 ring-[var(--cafe-primary)]/20"
+              ? isTutorial
+                ? "border-emerald-500 ring-2 ring-emerald-500/35 animate-tutorial-glow"
+                : "border-[var(--cafe-primary)] ring-2 ring-[var(--cafe-primary)]/20"
               : "border-[var(--cafe-border)]"
           }`}
         >
@@ -352,9 +366,11 @@ export function StationDeck(props: StationDeckProps) {
         </div>
 
         <div
-          className={`rounded-2xl border bg-[var(--cafe-mat)] p-3 ${
+          className={`rounded-2xl border-2 bg-[var(--cafe-mat)] p-3 transition-all ${
             hintTab === "brewers"
-              ? "border-[var(--cafe-primary)] ring-2 ring-[var(--cafe-primary)]/20"
+              ? isTutorial
+                ? "border-emerald-500 ring-2 ring-emerald-500/35 animate-tutorial-glow"
+                : "border-[var(--cafe-primary)] ring-2 ring-[var(--cafe-primary)]/20"
               : "border-[var(--cafe-border)]"
           }`}
         >
@@ -366,9 +382,11 @@ export function StationDeck(props: StationDeckProps) {
         </div>
 
         <div
-          className={`rounded-2xl border bg-[var(--cafe-mat)] p-3 ${
+          className={`rounded-2xl border-2 bg-[var(--cafe-mat)] p-3 transition-all ${
             hintTab === "milk_ice"
-              ? "border-[var(--cafe-primary)] ring-2 ring-[var(--cafe-primary)]/20"
+              ? isTutorial
+                ? "border-emerald-500 ring-2 ring-emerald-500/35 animate-tutorial-glow"
+                : "border-[var(--cafe-primary)] ring-2 ring-[var(--cafe-primary)]/20"
               : "border-[var(--cafe-border)]"
           }`}
         >
@@ -380,9 +398,11 @@ export function StationDeck(props: StationDeckProps) {
         </div>
 
         <div
-          className={`rounded-2xl border bg-[var(--cafe-mat)] p-3 ${
+          className={`rounded-2xl border-2 bg-[var(--cafe-mat)] p-3 transition-all ${
             hintTab === "syrups"
-              ? "border-[var(--cafe-primary)] ring-2 ring-[var(--cafe-primary)]/20"
+              ? isTutorial
+                ? "border-emerald-500 ring-2 ring-emerald-500/35 animate-tutorial-glow"
+                : "border-[var(--cafe-primary)] ring-2 ring-[var(--cafe-primary)]/20"
               : "border-[var(--cafe-border)]"
           }`}
         >

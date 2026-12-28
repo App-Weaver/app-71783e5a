@@ -165,7 +165,9 @@ export function generateOrderTicket(
 ): OrderTicket {
   const drinkPool: DrinkId[] = [...config.drinks];
   if (options.hasSpecialtyMenu && config.level !== 1) {
-    drinkPool.push("caramel_macchiato", "hazelnut_breve");
+    for (const id of ["caramel_macchiato", "hazelnut_breve"] as DrinkId[]) {
+      if (!drinkPool.includes(id)) drinkPool.push(id);
+    }
   }
 
   const drinkId = drinkPool[Math.floor(rng() * drinkPool.length)] ?? "latte";

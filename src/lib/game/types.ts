@@ -10,7 +10,11 @@ export type DrinkId =
   | "cold_brew"
   | "mocha"
   | "caramel_macchiato"
-  | "hazelnut_breve";
+  | "hazelnut_breve"
+  | "flat_white"
+  | "cafe_au_lait"
+  | "vanilla_cold_brew"
+  | "caramel_mocha";
 
 export type ModifierId =
   | "oat_milk"

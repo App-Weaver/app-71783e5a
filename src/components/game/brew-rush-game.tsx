@@ -115,6 +115,48 @@ function createTutorialTicket(index: number): OrderTicket {
   };
 }
 
+const ZEN_CONFIG: LevelConfig = {
+  level: 0,
+  name: "Endless Zen Bar",
+  subtitle: "Relaxed practice · full 12-drink menu · no timer",
+  durationSec: 9999,
+  maxTickets: 3,
+  spawnIntervalSec: 8,
+  basePatienceSec: 999,
+  drinks: [
+    "black_coffee",
+    "americano",
+    "latte",
+    "cappuccino",
+    "cold_brew",
+    "mocha",
+    "caramel_macchiato",
+    "hazelnut_breve",
+    "flat_white",
+    "cafe_au_lait",
+    "vanilla_cold_brew",
+    "caramel_mocha",
+  ],
+  allowedSizes: ["S", "M", "L"],
+  allowedTemps: ["hot", "iced"],
+  modifiers: [
+    "oat_milk",
+    "almond_milk",
+    "creamer",
+    "extra_shot",
+    "vanilla",
+    "caramel",
+    "hazelnut",
+    "mocha",
+    "whip",
+    "sugar",
+  ],
+  maxModifiersPerOrder: 2,
+  starThresholds: [1000, 2000, 3000],
+  completionBonusCoins: 0,
+  walkoutLimit: 999,
+};
+
 export function BrewRushGame() {
   const [progress, setProgress] = useState<PlayerProgress>(DEFAULT_PROGRESS);
   const [hydrated, setHydrated] = useState(false);
@@ -204,17 +246,10 @@ export function BrewRushGame() {
       };
     }
     if (mode === "zen") {
-      return {
-        ...getLevelConfig(Math.min(progress.highestUnlockedLevel, 6)),
-        name: "Endless Zen Bar",
-        subtitle: "Relaxed practice · no timer",
-        durationSec: 9999,
-        maxTickets: 3,
-        walkoutLimit: 999,
-      };
+      return ZEN_CONFIG;
     }
     return getLevelConfig(levelNum);
-  }, [levelNum, localDateKey, mode, progress.highestUnlockedLevel]);
+  }, [levelNum, localDateKey, mode]);
 
   const effectiveDisplayName = signedInUser
     ? accountDisplayName || signedInUser.name || "Barista"
@@ -451,12 +486,7 @@ export function BrewRushGame() {
                 walkoutLimit: 999,
               }
             : nextMode === "zen"
-              ? {
-                  ...getLevelConfig(Math.min(progress.highestUnlockedLevel, 6)),
-                  durationSec: 9999,
-                  maxTickets: 3,
-                  walkoutLimit: 999,
-                }
+              ? ZEN_CONFIG
               : getLevelConfig(nextLevel);
 
       rngRef.current =
@@ -517,7 +547,6 @@ export function BrewRushGame() {
       effects.patienceDrainMult,
       levelNum,
       localDateKey,
-      progress.highestUnlockedLevel,
       progress.muted,
     ],
   );
@@ -1438,6 +1467,7 @@ export function BrewRushGame() {
                 cup.size !== null &&
                 cup.temp !== null
               }
+              isTutorial={mode === "tutorial"}
               hintTab={diegeticHint?.tab ?? null}
               hintTarget={mode === "tutorial" ? (diegeticHint?.targetId ?? null) : null}
               hintText={diegeticHint?.hint ?? null}
