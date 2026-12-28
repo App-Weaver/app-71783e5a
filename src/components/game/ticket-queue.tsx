@@ -9,6 +9,7 @@ interface TicketQueueProps {
   selectedTicketId: string | null;
   onSelectTicket: (id: string) => void;
   isZen: boolean;
+  isTutorial?: boolean;
 }
 
 export function TicketQueue({
@@ -16,6 +17,7 @@ export function TicketQueue({
   selectedTicketId,
   onSelectTicket,
   isZen,
+  isTutorial = false,
 }: TicketQueueProps) {
   if (tickets.length === 0) {
     return (
@@ -29,7 +31,7 @@ export function TicketQueue({
 
   return (
     <div
-      className="flex gap-2 overflow-x-auto pb-1 pt-0.5 snap-x snap-mandatory"
+      className="flex gap-2 overflow-x-auto px-1.5 py-2 -mx-1.5 -my-1.5 snap-x snap-mandatory"
       role="listbox"
       aria-label="Active customer order tickets"
     >
@@ -54,9 +56,13 @@ export function TicketQueue({
             role="option"
             aria-selected={selected}
             onClick={() => onSelectTicket(ticket.id)}
-            className={`animate-ticket-pop snap-start relative flex min-w-[162px] max-w-[196px] shrink-0 flex-col justify-between rounded-xl border-2 p-2.5 text-left transition-all duration-150 active:scale-[0.98] ${
+            className={`${
+              selected && isTutorial ? "animate-ticket-pop-glow" : "animate-ticket-pop"
+            } snap-start relative flex min-w-[162px] max-w-[196px] shrink-0 flex-col justify-between rounded-xl border-2 p-2.5 text-left transition-all duration-150 active:scale-[0.98] ${
               selected
-                ? "border-[var(--cafe-primary)] bg-[var(--cafe-surface)] shadow-md ring-2 ring-[var(--cafe-primary)]/25"
+                ? isTutorial
+                  ? "border-emerald-500 bg-[var(--cafe-surface)] shadow-md ring-2 ring-emerald-500/45"
+                  : "border-[var(--cafe-primary)] bg-[var(--cafe-surface)] shadow-md ring-2 ring-[var(--cafe-primary)]/25"
                 : "border-[var(--cafe-border)] bg-[var(--cafe-surface)]/85 hover:border-[var(--cafe-primary)]/50"
             } ${isUrgent ? "animate-urgent-pulse" : ""}`}
           >
@@ -78,7 +84,9 @@ export function TicketQueue({
               </div>
               {selected && (
                 <CheckCircle2
-                  className="h-4 w-4 shrink-0 text-[var(--cafe-primary)]"
+                  className={`h-4 w-4 shrink-0 ${
+                    isTutorial ? "text-emerald-600" : "text-[var(--cafe-primary)]"
+                  }`}
                   aria-hidden="true"
                 />
               )}

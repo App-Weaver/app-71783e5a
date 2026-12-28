@@ -1392,6 +1392,7 @@ export function BrewRushGame() {
             selectedTicketId={effectiveSelectedTicketId}
             onSelectTicket={setSelectedTicketId}
             isZen={isRelaxedMode}
+            isTutorial={mode === "tutorial"}
           />
         </section>
 

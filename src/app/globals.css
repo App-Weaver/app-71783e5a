@@ -212,6 +212,12 @@ body {
   animation: tutorial-glow 1.15s ease-in-out infinite;
 }
 
+.animate-ticket-pop-glow {
+  animation:
+    ticket-pop-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    tutorial-glow 1.15s ease-in-out 300ms infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
