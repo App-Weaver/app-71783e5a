@@ -15,12 +15,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "App",
-  description: "Built with App Weaver.",
+  title: "Brew Rush — Cafe Barista Game",
+  description:
+    "Step behind the counter in Brew Rush: manage live cafe tickets, craft layered coffee drinks under time pressure, unlock permanent upgrades, and top the daily leaderboard.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#4F46E5",
+  themeColor: "#C25E1A",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
