@@ -1659,6 +1659,7 @@ export function BrewRushGame() {
         currentMode={mode}
         currentLevel={levelNum}
         onStartCampaign={(lvl) => startShift("campaign", lvl)}
+        onStartTutorial={() => startShift("tutorial", 1)}
         onStartDaily={() => startShift("daily", 0)}
         onStartZen={() => startShift("zen", levelNum)}
       />

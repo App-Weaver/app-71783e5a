@@ -285,13 +285,7 @@ export function StationDeck(props: StationDeckProps) {
     <div className="flex flex-col gap-2.5">
       {/* Diegetic onboarding hint strip (non-modal, subtle) */}
       {hintText && (
-        <div
-          className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold ${
-            isTutorial
-              ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
-              : "bg-[var(--cafe-primary)]/12 text-[var(--cafe-primary)]"
-          }`}
-        >
+        <div className="flex items-center justify-center gap-1.5 rounded-xl bg-[var(--cafe-primary)]/12 px-3 py-1.5 text-center text-xs font-bold text-[var(--cafe-primary)]">
           <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Next step: {hintText}</span>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, CheckCircle2, Infinity as InfinityIcon, Lock, Play, Star } from "lucide-react";
+import { Calendar, CheckCircle2, GraduationCap, Infinity as InfinityIcon, Lock, Play, Star } from "lucide-react";
 import { getDailyShiftConfig } from "@/lib/game/daily";
 import { LEVELS } from "@/lib/game/levels";
 import type { GameMode, PlayerProgress } from "@/lib/game/types";
@@ -14,6 +14,7 @@ interface LevelSelectModalProps {
   currentMode: GameMode;
   currentLevel: number;
   onStartCampaign: (level: number) => void;
+  onStartTutorial: () => void;
   onStartDaily: () => void;
   onStartZen: () => void;
 }
@@ -26,6 +27,7 @@ export function LevelSelectModal({
   currentMode,
   currentLevel,
   onStartCampaign,
+  onStartTutorial,
   onStartDaily,
   onStartZen,
 }: LevelSelectModalProps) {
@@ -101,6 +103,43 @@ export function LevelSelectModal({
         Campaign Shifts
       </h3>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => {
+            onStartTutorial();
+            onClose();
+          }}
+          className={`flex flex-col justify-between rounded-2xl border-2 p-3 text-left transition-all active:scale-[0.98] sm:col-span-2 ${
+            currentMode === "tutorial"
+              ? "border-emerald-600 bg-emerald-600/10"
+              : "border-[var(--cafe-border)] bg-[var(--cafe-mat)] hover:border-emerald-600/60"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
+              <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+              Tutorial
+            </span>
+            {progress.tutorialCompleted && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Completed
+              </span>
+            )}
+          </div>
+          <p className="mt-0.5 text-sm font-extrabold">Barista Tutorial</p>
+          <p className="mt-0.5 text-[11px] text-[var(--cafe-muted)]">
+            Make 5 guided drinks in Zen mode with highlighted stations and ingredients
+          </p>
+          <div className="mt-2 flex items-center justify-between text-[11px] font-semibold text-[var(--cafe-muted)]">
+            <span>Goal: 5 drinks · No timer</span>
+            <span className="inline-flex items-center gap-1 font-bold text-[var(--cafe-ink)]">
+              {progress.tutorialCompleted ? "Replay" : "Start"}
+              <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+            </span>
+          </div>
+        </button>
+
         {LEVELS.map((lvl) => {
           const unlocked = lvl.level <= progress.highestUnlockedLevel;
           const stars = progress.levelStars[lvl.level] ?? 0;
