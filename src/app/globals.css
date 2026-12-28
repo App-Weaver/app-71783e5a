@@ -166,6 +166,19 @@ body {
   animation: urgent-pulse 1s ease-in-out infinite;
 }
 
+@keyframes toast-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.animate-toast-drain {
+  animation: toast-drain linear forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

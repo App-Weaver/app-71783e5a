@@ -28,7 +28,7 @@ import {
   mulberry32,
 } from "@/lib/game/daily";
 import { getLevelConfig } from "@/lib/game/levels";
-import { EMPTY_CUP, evaluateCup, getNextDiegeticHint } from "@/lib/game/recipes";
+import { EMPTY_CUP, evaluateCup, getNextDiegeticHint, RECIPES } from "@/lib/game/recipes";
 import {
   DEFAULT_PROGRESS,
   getOrCreateGuestId,
@@ -64,6 +64,7 @@ import { createHubBridge } from "@/lib/hub-bridge";
 import { CupPreview } from "./cup-preview";
 import { LeaderboardModal } from "./leaderboard-modal";
 import { LevelSelectModal } from "./level-select-modal";
+import { MistakeToast, type MistakeNotice } from "./mistake-toast";
 import { RecipeSheet } from "./recipe-sheet";
 import { ShiftSummaryModal } from "./shift-summary-modal";
 import { StationDeck } from "./station-deck";
@@ -127,6 +128,7 @@ export function BrewRushGame() {
     subtext?: string;
     tone: "perfect" | "good" | "error";
   } | null>(null);
+  const [mistakeNotice, setMistakeNotice] = useState<MistakeNotice | null>(null);
   const [particles, setParticles] = useState<Particle[]>([]);
   const [shake, setShake] = useState(false);
   const [hitStop, setHitStop] = useState(false);
@@ -146,6 +148,8 @@ export function BrewRushGame() {
   const spawnTimerRef = useRef(0);
   const brewTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feedbackIdRef = useRef(0);
+  const mistakeIdRef = useRef(0);
+  const mistakeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const particleIdRef = useRef(0);
   const lastSizeRef = useRef<CupSize>("M");
   const hubBridgeRef = useRef<ReturnType<typeof createHubBridge> | null>(null);
@@ -293,6 +297,36 @@ export function BrewRushGame() {
     [],
   );
 
+  const clearMistakeNotice = useCallback(() => {
+    if (mistakeTimeoutRef.current) {
+      clearTimeout(mistakeTimeoutRef.current);
+      mistakeTimeoutRef.current = null;
+    }
+    setMistakeNotice(null);
+  }, []);
+
+  const showMistakeNotice = useCallback(
+    (
+      ticket: OrderTicket,
+      mistakes: string[],
+      tone: "miss" | "imperfect",
+      accuracy: number,
+    ) => {
+      if (mistakes.length === 0) return;
+      if (mistakeTimeoutRef.current) clearTimeout(mistakeTimeoutRef.current);
+      const id = ++mistakeIdRef.current;
+      const durationMs = tone === "miss" ? 4000 : 3200;
+      const recipeName = RECIPES[ticket.drinkId]?.shortName ?? ticket.drinkId;
+      const drinkLabel = `${recipeName} (${ticket.size} ${ticket.temp === "iced" ? "Iced" : "Hot"})`;
+      setMistakeNotice({ id, drinkLabel, mistakes, tone, accuracy, durationMs });
+      mistakeTimeoutRef.current = setTimeout(() => {
+        setMistakeNotice((cur) => (cur?.id === id ? null : cur));
+        mistakeTimeoutRef.current = null;
+      }, durationMs);
+    },
+    [],
+  );
+
   const triggerShake = useCallback(() => {
     setShake(true);
     setTimeout(() => setShake(false), 260);
@@ -415,10 +449,12 @@ export function BrewRushGame() {
       setServeHistory([]);
       setShiftSummary(null);
       setScoreSubmitted(false);
+      clearMistakeNotice();
       setPhase("playing");
       playSound("cup", progress.muted);
     },
     [
+      clearMistakeNotice,
       effects.autoCupSize,
       effects.hasSpecialtyMenu,
       effects.patienceDrainMult,
@@ -432,6 +468,7 @@ export function BrewRushGame() {
   // Finish shift and compute stars, unlocks, failure diagnosis & persistence
   const finishShift = useCallback(
     (reason: "time_up" | "walkouts") => {
+      clearMistakeNotice();
       setPhase("summary");
 
       const cfg = activeConfig;
@@ -563,6 +600,7 @@ export function BrewRushGame() {
     [
       accuracySum,
       activeConfig,
+      clearMistakeNotice,
       drinksServed,
       effectiveDisplayName,
       levelNum,
@@ -848,14 +886,17 @@ export function BrewRushGame() {
       for (const err of evalRes.mistakes) {
         mistakeCountsRef.current[err] = (mistakeCountsRef.current[err] ?? 0) + 1;
       }
-      showBanner(
-        evalRes.mistakes[0] ?? "Order mismatch!",
-        "error",
-        `${evalRes.accuracy}% match`,
-      );
+      showBanner("Order mismatch", "error", `${evalRes.accuracy}% match`);
+      showMistakeNotice(selectedTicket, evalRes.mistakes, "miss", evalRes.accuracy);
       setCup(EMPTY_CUP);
       setActiveTab("cups");
       return;
+    }
+
+    if (evalRes.isPerfect) {
+      clearMistakeNotice();
+    } else if (evalRes.mistakes.length > 0) {
+      showMistakeNotice(selectedTicket, evalRes.mistakes, "imperfect", evalRes.accuracy);
     }
 
     const nextCombo = evalRes.isPerfect ? combo + 1 : 0;
@@ -919,6 +960,7 @@ export function BrewRushGame() {
   }, [
     activeConfig,
     brewingLabel,
+    clearMistakeNotice,
     combo,
     cup,
     effects.autoCupSize,
@@ -932,6 +974,7 @@ export function BrewRushGame() {
     progress.muted,
     selectedTicket,
     showBanner,
+    showMistakeNotice,
     spawnParticles,
     triggerHitStop,
     triggerShake,
@@ -1082,6 +1125,9 @@ export function BrewRushGame() {
       data-cafe-theme={progress.activeTheme}
       className="cafe-theme flex min-h-dvh flex-col bg-[var(--cafe-bg)] text-[var(--cafe-ink)] transition-colors duration-300"
     >
+      {/* Non-blocking wrong-drink feedback toast */}
+      <MistakeToast notice={mistakeNotice} />
+
       {/* Slim Top HUD */}
       <header className="sticky top-0 z-30 border-b border-[var(--cafe-border)] bg-[var(--cafe-surface)]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2">
