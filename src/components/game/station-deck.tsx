@@ -27,6 +27,7 @@ interface StationDeckProps {
   isBrewing: boolean;
   canServe: boolean;
   hintTab: StationTab | "serve" | null;
+  hintTarget: string | null;
   hintText: string | null;
   onSelectSize: (size: CupSize) => void;
   onSelectTemp: (temp: CupTemp) => void;
@@ -59,6 +60,7 @@ export function StationDeck(props: StationDeckProps) {
     isBrewing,
     canServe,
     hintTab,
+    hintTarget,
     hintText,
     onSelectSize,
     onSelectTemp,
@@ -100,6 +102,10 @@ export function StationDeck(props: StationDeckProps) {
     "border-[var(--cafe-border)] bg-[var(--cafe-surface)] text-[var(--cafe-ink)] hover:border-[var(--cafe-primary)]/60";
   const btnActive =
     "border-[var(--cafe-primary)] bg-[var(--cafe-primary)] text-white shadow-sm";
+  const hintRing = (id: string) =>
+    hintTarget === id
+      ? "border-emerald-500 ring-2 ring-emerald-500/45 animate-tutorial-glow"
+      : "";
 
   const renderCupsStation = () => (
     <div className="space-y-2">
@@ -109,7 +115,7 @@ export function StationDeck(props: StationDeckProps) {
             key={size}
             type="button"
             onClick={() => onSelectSize(size)}
-            className={`${btnBase} ${cup.size === size ? btnActive : btnIdle}`}
+            className={`${btnBase} ${cup.size === size ? btnActive : btnIdle} ${hintRing(`size:${size}`)}`}
           >
             <CupSoda className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{size === "S" ? "Small" : size === "M" ? "Medium" : "Large"}</span>
@@ -120,7 +126,7 @@ export function StationDeck(props: StationDeckProps) {
         <button
           type="button"
           onClick={() => onSelectTemp("hot")}
-          className={`${btnBase} ${cup.temp === "hot" ? btnActive : btnIdle}`}
+          className={`${btnBase} ${cup.temp === "hot" ? btnActive : btnIdle} ${hintRing("temp:hot")}`}
         >
           <Flame className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Hot Cup</span>
@@ -132,7 +138,7 @@ export function StationDeck(props: StationDeckProps) {
             cup.temp === "iced"
               ? "border-sky-600 bg-sky-600 text-white shadow-sm"
               : btnIdle
-          }`}
+          } ${hintRing("temp:iced")}`}
         >
           <Snowflake className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Iced Cup</span>
@@ -147,7 +153,7 @@ export function StationDeck(props: StationDeckProps) {
         type="button"
         disabled={!hasCup || isBrewing || cup.espressoShots >= 3}
         onClick={onAddEspresso}
-        className={`${btnBase} ${cup.espressoShots > 0 ? btnActive : btnIdle}`}
+        className={`${btnBase} ${cup.espressoShots > 0 ? btnActive : btnIdle} ${hintRing("brew:espresso")}`}
       >
         <Coffee className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>
@@ -158,7 +164,7 @@ export function StationDeck(props: StationDeckProps) {
         type="button"
         disabled={!hasCup || isBrewing}
         onClick={onToggleDrip}
-        className={`${btnBase} ${cup.dripCoffee ? btnActive : btnIdle}`}
+        className={`${btnBase} ${cup.dripCoffee ? btnActive : btnIdle} ${hintRing("brew:drip")}`}
       >
         <Coffee className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>Drip Coffee</span>
@@ -167,7 +173,7 @@ export function StationDeck(props: StationDeckProps) {
         type="button"
         disabled={!hasCup || isBrewing}
         onClick={onToggleColdBrew}
-        className={`${btnBase} ${cup.coldBrew ? btnActive : btnIdle}`}
+        className={`${btnBase} ${cup.coldBrew ? btnActive : btnIdle} ${hintRing("brew:cold_brew")}`}
       >
         <Droplets className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>Cold Brew Tap</span>
@@ -176,7 +182,7 @@ export function StationDeck(props: StationDeckProps) {
         type="button"
         disabled={!hasCup || isBrewing}
         onClick={onToggleHotWater}
-        className={`${btnBase} ${cup.hotWater ? btnActive : btnIdle}`}
+        className={`${btnBase} ${cup.hotWater ? btnActive : btnIdle} ${hintRing("brew:hot_water")}`}
       >
         <Flame className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>Hot Water</span>
@@ -199,7 +205,7 @@ export function StationDeck(props: StationDeckProps) {
           type="button"
           disabled={!hasCup}
           onClick={() => onSelectMilk(id)}
-          className={`${btnBase} ${cup.milk === id ? btnActive : btnIdle}`}
+          className={`${btnBase} ${cup.milk === id ? btnActive : btnIdle} ${hintRing(`milk:${id}`)}`}
         >
           <Milk className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">{label}</span>
@@ -209,7 +215,7 @@ export function StationDeck(props: StationDeckProps) {
         type="button"
         disabled={!hasCup}
         onClick={onToggleFoam}
-        className={`${btnBase} ${cup.steamedFoam ? btnActive : btnIdle}`}
+        className={`${btnBase} ${cup.steamedFoam ? btnActive : btnIdle} ${hintRing("extra:foam")}`}
       >
         <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Foam</span>
@@ -220,7 +226,7 @@ export function StationDeck(props: StationDeckProps) {
         onClick={onToggleIce}
         className={`${btnBase} ${
           cup.ice ? "border-sky-600 bg-sky-600 text-white shadow-sm" : btnIdle
-        }`}
+        } ${hintRing("extra:ice")}`}
       >
         <Snowflake className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Ice Scoop</span>
@@ -245,7 +251,7 @@ export function StationDeck(props: StationDeckProps) {
             type="button"
             disabled={!hasCup}
             onClick={() => onToggleSyrup(id)}
-            className={`${btnBase} ${active ? btnActive : btnIdle}`}
+            className={`${btnBase} ${active ? btnActive : btnIdle} ${hintRing(`syrup:${id}`)}`}
           >
             <Droplets className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{label}</span>
@@ -256,7 +262,7 @@ export function StationDeck(props: StationDeckProps) {
         type="button"
         disabled={!hasCup}
         onClick={onAddSugar}
-        className={`${btnBase} ${cup.sugar > 0 ? btnActive : btnIdle}`}
+        className={`${btnBase} ${cup.sugar > 0 ? btnActive : btnIdle} ${hintRing("extra:sugar")}`}
       >
         <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Sugar {cup.sugar > 0 ? "✓" : ""}</span>
@@ -265,7 +271,7 @@ export function StationDeck(props: StationDeckProps) {
         type="button"
         disabled={!hasCup}
         onClick={onToggleWhip}
-        className={`${btnBase} ${cup.whip ? btnActive : btnIdle}`}
+        className={`${btnBase} ${cup.whip ? btnActive : btnIdle} ${hintRing("extra:whip")}`}
       >
         <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Whip</span>
@@ -408,8 +414,8 @@ export function StationDeck(props: StationDeckProps) {
           onClick={onServe}
           disabled={!canServe || isBrewing}
           className={`flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl px-5 text-base font-extrabold text-white shadow-md transition-all active:scale-[0.97] disabled:opacity-45 disabled:shadow-none ${
-            hintTab === "serve"
-              ? "bg-emerald-600 ring-4 ring-emerald-500/30 hover:bg-emerald-700"
+            hintTab === "serve" || hintTarget === "serve"
+              ? "bg-emerald-600 ring-4 ring-emerald-500/35 hover:bg-emerald-700 animate-tutorial-glow"
               : "bg-[var(--cafe-primary)] hover:brightness-110"
           }`}
           title="Serve drink (Space / Enter)"

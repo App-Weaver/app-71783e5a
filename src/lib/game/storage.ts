@@ -26,6 +26,7 @@ export const DEFAULT_PROGRESS: PlayerProgress = {
   unlockedThemes: ["cozy_wood"],
   activeTheme: "cozy_wood",
   dailyCompleted: {},
+  tutorialCompleted: false,
   muted: false,
   hapticsEnabled: true,
 };
@@ -48,6 +49,13 @@ export function normalizeProgress(raw: unknown): PlayerProgress {
   const activeTheme: ThemeId =
     obj.activeTheme && themes.includes(obj.activeTheme) ? obj.activeTheme : "cozy_wood";
 
+  const totalDrinksServed = Math.max(0, Number(obj.totalDrinksServed ?? 0) || 0);
+  const totalShiftsCompleted = Math.max(0, Number(obj.totalShiftsCompleted ?? 0) || 0);
+  const tutorialCompleted =
+    typeof obj.tutorialCompleted === "boolean"
+      ? obj.tutorialCompleted
+      : totalDrinksServed >= 5 || totalShiftsCompleted >= 1;
+
   return {
     coins: Math.max(0, Number(obj.coins ?? 0) || 0),
     totalCoinsEarned: Math.max(0, Number(obj.totalCoinsEarned ?? 0) || 0),
@@ -58,14 +66,15 @@ export function normalizeProgress(raw: unknown): PlayerProgress {
         ? { ...obj.levelHighScores }
         : {},
     allTimeHighScore: Math.max(0, Number(obj.allTimeHighScore ?? 0) || 0),
-    totalDrinksServed: Math.max(0, Number(obj.totalDrinksServed ?? 0) || 0),
+    totalDrinksServed,
     totalPerfectDrinks: Math.max(0, Number(obj.totalPerfectDrinks ?? 0) || 0),
-    totalShiftsCompleted: Math.max(0, Number(obj.totalShiftsCompleted ?? 0) || 0),
+    totalShiftsCompleted,
     upgrades,
     unlockedThemes: themes,
     activeTheme,
     dailyCompleted:
       obj.dailyCompleted && typeof obj.dailyCompleted === "object" ? { ...obj.dailyCompleted } : {},
+    tutorialCompleted,
     muted: Boolean(obj.muted),
     hapticsEnabled: obj.hapticsEnabled !== false,
   };
@@ -131,6 +140,7 @@ export function mergeProgress(local: PlayerProgress, remote: PlayerProgress): Pl
     unlockedThemes,
     activeTheme: unlockedThemes.includes(local.activeTheme) ? local.activeTheme : remote.activeTheme,
     dailyCompleted,
+    tutorialCompleted: local.tutorialCompleted || remote.tutorialCompleted,
     muted: local.muted,
     hapticsEnabled: local.hapticsEnabled,
   };

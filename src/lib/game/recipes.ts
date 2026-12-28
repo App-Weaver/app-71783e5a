@@ -416,47 +416,67 @@ export function evaluateCup(
 export function getNextDiegeticHint(
   cup: CupState,
   ticket: OrderTicket | null,
-): { tab: "cups" | "brewers" | "milk_ice" | "syrups" | "serve"; hint: string } | null {
+): {
+  tab: "cups" | "brewers" | "milk_ice" | "syrups" | "serve";
+  targetId: string;
+  hint: string;
+} | null {
   if (!ticket) return null;
   const exp = getExpectedBuild(ticket);
 
-  if (cup.size !== exp.size || cup.temp !== exp.temp) {
+  if (cup.size !== exp.size) {
     return {
       tab: "cups",
-      hint: `Pick ${SIZE_LABELS[exp.size]} ${exp.temp === "hot" ? "Hot" : "Iced"} cup`,
+      targetId: `size:${exp.size}`,
+      hint: `Pick ${SIZE_LABELS[exp.size]} cup`,
+    };
+  }
+  if (cup.temp !== exp.temp) {
+    return {
+      tab: "cups",
+      targetId: `temp:${exp.temp}`,
+      hint: `Pick ${exp.temp === "hot" ? "Hot" : "Iced"} cup`,
     };
   }
   if (exp.dripCoffee && !cup.dripCoffee) {
-    return { tab: "brewers", hint: "Tap Drip Coffee" };
+    return { tab: "brewers", targetId: "brew:drip", hint: "Tap Drip Coffee" };
   }
   if (exp.coldBrew && !cup.coldBrew) {
-    return { tab: "brewers", hint: "Tap Cold Brew Tap" };
+    return { tab: "brewers", targetId: "brew:cold_brew", hint: "Tap Cold Brew Tap" };
   }
   if (cup.espressoShots < exp.espressoShots) {
-    return { tab: "brewers", hint: `Pull Espresso (${exp.espressoShots}×)` };
+    return {
+      tab: "brewers",
+      targetId: "brew:espresso",
+      hint: `Pull Espresso (${exp.espressoShots}×)`,
+    };
   }
   if (exp.hotWater && !cup.hotWater) {
-    return { tab: "brewers", hint: "Add Hot Water" };
+    return { tab: "brewers", targetId: "brew:hot_water", hint: "Add Hot Water" };
   }
   if (exp.milk && cup.milk !== exp.milk) {
-    return { tab: "milk_ice", hint: `Pour ${MILK_LABELS[exp.milk]}` };
+    return {
+      tab: "milk_ice",
+      targetId: `milk:${exp.milk}`,
+      hint: `Pour ${MILK_LABELS[exp.milk]}`,
+    };
   }
   if (exp.steamedFoam && !cup.steamedFoam) {
-    return { tab: "milk_ice", hint: "Add Steamed Foam" };
+    return { tab: "milk_ice", targetId: "extra:foam", hint: "Add Steamed Foam" };
   }
   if (exp.ice && !cup.ice) {
-    return { tab: "milk_ice", hint: "Add Ice Scoop" };
+    return { tab: "milk_ice", targetId: "extra:ice", hint: "Add Ice Scoop" };
   }
   for (const s of exp.syrups) {
     if (!cup.syrups.includes(s)) {
-      return { tab: "syrups", hint: `Pump ${SYRUP_LABELS[s]}` };
+      return { tab: "syrups", targetId: `syrup:${s}`, hint: `Pump ${SYRUP_LABELS[s]}` };
     }
   }
   if (exp.sugar > 0 && cup.sugar < 1) {
-    return { tab: "syrups", hint: "Add Sugar" };
+    return { tab: "syrups", targetId: "extra:sugar", hint: "Add Sugar" };
   }
   if (exp.whip && !cup.whip) {
-    return { tab: "syrups", hint: "Top with Whip" };
+    return { tab: "syrups", targetId: "extra:whip", hint: "Top with Whip" };
   }
-  return { tab: "serve", hint: "Ready — Tap Serve!" };
+  return { tab: "serve", targetId: "serve", hint: "Ready — Tap Serve!" };
 }

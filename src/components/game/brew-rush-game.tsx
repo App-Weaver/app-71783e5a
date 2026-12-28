@@ -84,6 +84,37 @@ interface SignedInUser {
   name: string;
 }
 
+const TUTORIAL_GOAL = 5;
+
+const TUTORIAL_ORDERS: {
+  customerName: string;
+  drinkId: OrderTicket["drinkId"];
+  size: CupSize;
+  temp: CupTemp;
+  modifiers: OrderTicket["modifiers"];
+}[] = [
+  { customerName: "Maya", drinkId: "black_coffee", size: "S", temp: "hot", modifiers: [] },
+  { customerName: "Leo", drinkId: "latte", size: "M", temp: "hot", modifiers: [] },
+  { customerName: "Chloe", drinkId: "latte", size: "M", temp: "iced", modifiers: [] },
+  { customerName: "Sam", drinkId: "americano", size: "M", temp: "hot", modifiers: [] },
+  { customerName: "Nora", drinkId: "latte", size: "L", temp: "hot", modifiers: ["vanilla"] },
+];
+
+function createTutorialTicket(index: number): OrderTicket {
+  const spec = TUTORIAL_ORDERS[index % TUTORIAL_ORDERS.length];
+  return {
+    id: `tut-${Date.now()}-${index}-${Math.floor(Math.random() * 10000)}`,
+    customerName: spec.customerName,
+    drinkId: spec.drinkId,
+    size: spec.size,
+    temp: spec.temp,
+    modifiers: spec.modifiers,
+    maxPatience: 999,
+    patience: 999,
+    createdAt: Date.now(),
+  };
+}
+
 export function BrewRushGame() {
   const [progress, setProgress] = useState<PlayerProgress>(DEFAULT_PROGRESS);
   const [hydrated, setHydrated] = useState(false);
@@ -98,9 +129,11 @@ export function BrewRushGame() {
   const [localDateKey, setLocalDateKey] = useState(() => getLocalDateKey());
 
   // Shift state
-  const [mode, setMode] = useState<GameMode>("campaign");
+  const [mode, setMode] = useState<GameMode>("tutorial");
   const [levelNum, setLevelNum] = useState(1);
-  const [phase, setPhase] = useState<"ready" | "playing" | "paused" | "summary">("ready");
+  const [phase, setPhase] = useState<"ready" | "playing" | "paused" | "summary" | "tutorial_done">(
+    "ready",
+  );
   const [timeLeft, setTimeLeft] = useState(75);
   const [tickets, setTickets] = useState<OrderTicket[]>([]);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
@@ -160,6 +193,16 @@ export function BrewRushGame() {
 
   const activeConfig: LevelConfig = useMemo(() => {
     if (mode === "daily") return getDailyShiftConfig(localDateKey);
+    if (mode === "tutorial") {
+      return {
+        ...getLevelConfig(2),
+        name: "Barista Tutorial",
+        subtitle: "Guided Zen practice · follow the highlighted ingredients",
+        durationSec: 9999,
+        maxTickets: 2,
+        walkoutLimit: 999,
+      };
+    }
     if (mode === "zen") {
       return {
         ...getLevelConfig(Math.min(progress.highestUnlockedLevel, 6)),
@@ -185,6 +228,7 @@ export function BrewRushGame() {
       const local = loadLocalProgress();
       setProgress(local);
       setLevelNum(local.highestUnlockedLevel);
+      setMode(local.tutorialCompleted ? "campaign" : "tutorial");
       setGuestId(getOrCreateGuestId());
       setGuestName(loadGuestDisplayName());
       setHydrated(true);
@@ -399,14 +443,21 @@ export function BrewRushGame() {
       const cfg =
         nextMode === "daily"
           ? getDailyShiftConfig(localDateKey)
-          : nextMode === "zen"
+          : nextMode === "tutorial"
             ? {
-                ...getLevelConfig(Math.min(progress.highestUnlockedLevel, 6)),
+                ...getLevelConfig(2),
                 durationSec: 9999,
-                maxTickets: 3,
+                maxTickets: 2,
                 walkoutLimit: 999,
               }
-            : getLevelConfig(nextLevel);
+            : nextMode === "zen"
+              ? {
+                  ...getLevelConfig(Math.min(progress.highestUnlockedLevel, 6)),
+                  durationSec: 9999,
+                  maxTickets: 3,
+                  walkoutLimit: 999,
+                }
+              : getLevelConfig(nextLevel);
 
       rngRef.current =
         nextMode === "daily"
@@ -417,16 +468,22 @@ export function BrewRushGame() {
       spawnTimerRef.current = 0;
       mistakeCountsRef.current = {};
 
-      const firstTicket = generateOrderTicket(cfg, rngRef.current, {
-        hasSpecialtyMenu: effects.hasSpecialtyMenu,
-        patienceDrainMult: effects.patienceDrainMult,
-        ticketIndex: ++ticketCounterRef.current,
-      });
-      const secondTicket = generateOrderTicket(cfg, rngRef.current, {
-        hasSpecialtyMenu: effects.hasSpecialtyMenu,
-        patienceDrainMult: effects.patienceDrainMult,
-        ticketIndex: ++ticketCounterRef.current,
-      });
+      const firstTicket =
+        nextMode === "tutorial"
+          ? createTutorialTicket(ticketCounterRef.current++)
+          : generateOrderTicket(cfg, rngRef.current, {
+              hasSpecialtyMenu: effects.hasSpecialtyMenu,
+              patienceDrainMult: effects.patienceDrainMult,
+              ticketIndex: ++ticketCounterRef.current,
+            });
+      const secondTicket =
+        nextMode === "tutorial"
+          ? createTutorialTicket(ticketCounterRef.current++)
+          : generateOrderTicket(cfg, rngRef.current, {
+              hasSpecialtyMenu: effects.hasSpecialtyMenu,
+              patienceDrainMult: effects.patienceDrainMult,
+              ticketIndex: ++ticketCounterRef.current,
+            });
 
       setTickets([firstTicket, secondTicket]);
       setSelectedTicketId(firstTicket.id);
@@ -629,7 +686,9 @@ export function BrewRushGame() {
     const interval = setInterval(() => {
       const dt = 0.1;
 
-      if (mode !== "zen") {
+      const isRelaxed = mode === "zen" || mode === "tutorial";
+
+      if (!isRelaxed) {
         setTimeLeft((prev) => {
           const next = Math.max(0, Number((prev - dt).toFixed(2)));
           return next;
@@ -641,7 +700,7 @@ export function BrewRushGame() {
       setTickets((prev) => {
         const remaining: OrderTicket[] = [];
         for (const t of prev) {
-          const nextPatience = mode === "zen" ? t.maxPatience : t.patience - dt;
+          const nextPatience = isRelaxed ? t.maxPatience : t.patience - dt;
           if (nextPatience <= 0) {
             walkedOutCount += 1;
           } else {
@@ -650,7 +709,7 @@ export function BrewRushGame() {
         }
 
         // Spawn new ticket if timer elapsed or queue empty
-        const maxActive = activeConfig.maxTickets + effects.extraTicketSlots;
+        const maxActive = activeConfig.maxTickets + (mode === "tutorial" ? 0 : effects.extraTicketSlots);
         spawnTimerRef.current += dt;
         if (
           remaining.length === 0 ||
@@ -658,11 +717,13 @@ export function BrewRushGame() {
         ) {
           spawnTimerRef.current = 0;
           remaining.push(
-            generateOrderTicket(activeConfig, rngRef.current, {
-              hasSpecialtyMenu: effects.hasSpecialtyMenu,
-              patienceDrainMult: effects.patienceDrainMult,
-              ticketIndex: ++ticketCounterRef.current,
-            }),
+            mode === "tutorial"
+              ? createTutorialTicket(ticketCounterRef.current++)
+              : generateOrderTicket(activeConfig, rngRef.current, {
+                  hasSpecialtyMenu: effects.hasSpecialtyMenu,
+                  patienceDrainMult: effects.patienceDrainMult,
+                  ticketIndex: ++ticketCounterRef.current,
+                }),
           );
         }
 
@@ -709,7 +770,7 @@ export function BrewRushGame() {
 
   // Trigger shift end asynchronously when timer hits 0 or walkout limit reached
   useEffect(() => {
-    if (phase !== "playing" || mode === "zen") return;
+    if (phase !== "playing" || mode === "zen" || mode === "tutorial") return;
     if (walkouts >= activeConfig.walkoutLimit) {
       const t = setTimeout(() => finishShift("walkouts"), 0);
       return () => clearTimeout(t);
@@ -900,16 +961,23 @@ export function BrewRushGame() {
     }
 
     const nextCombo = evalRes.isPerfect ? combo + 1 : 0;
+    const nextDrinksServed = drinksServed + 1;
     setCombo(nextCombo);
     setMaxCombo((m) => Math.max(m, nextCombo));
     setScore((s) => s + evalRes.pointsEarned);
     setShiftCoins((c) => c + evalRes.coinsEarned);
-    setDrinksServed((d) => d + 1);
+    setDrinksServed(nextDrinksServed);
     if (evalRes.isPerfect) setPerfectDrinks((p) => p + 1);
     setServeHistory((h) => [...h, evalRes.isPerfect ? "perfect" : "good"]);
 
-    playSound("serve", progress.muted, nextCombo);
-    triggerHaptic(nextCombo >= 3 ? "combo" : "serve", progress.hapticsEnabled);
+    const completedTutorialNow = mode === "tutorial" && nextDrinksServed >= TUTORIAL_GOAL;
+    if (completedTutorialNow) {
+      playSound("fanfare", progress.muted);
+      triggerHaptic("combo", progress.hapticsEnabled);
+    } else {
+      playSound("serve", progress.muted, nextCombo);
+      triggerHaptic(nextCombo >= 3 ? "combo" : "serve", progress.hapticsEnabled);
+    }
     triggerHitStop();
     spawnParticles(
       evalRes.isPerfect
@@ -934,6 +1002,7 @@ export function BrewRushGame() {
       totalCoinsEarned: prev.totalCoinsEarned + evalRes.coinsEarned,
       totalDrinksServed: prev.totalDrinksServed + 1,
       totalPerfectDrinks: prev.totalPerfectDrinks + (evalRes.isPerfect ? 1 : 0),
+      tutorialCompleted: prev.tutorialCompleted || completedTutorialNow,
     }));
 
     // Remove served ticket & spawn replacement if queue gets low
@@ -941,11 +1010,14 @@ export function BrewRushGame() {
       const rest = prev.filter((t) => t.id !== selectedTicket.id);
       if (rest.length === 0) {
         spawnTimerRef.current = 0;
-        const fresh = generateOrderTicket(activeConfig, rngRef.current, {
-          hasSpecialtyMenu: effects.hasSpecialtyMenu,
-          patienceDrainMult: effects.patienceDrainMult,
-          ticketIndex: ++ticketCounterRef.current,
-        });
+        const fresh =
+          mode === "tutorial"
+            ? createTutorialTicket(ticketCounterRef.current++)
+            : generateOrderTicket(activeConfig, rngRef.current, {
+                hasSpecialtyMenu: effects.hasSpecialtyMenu,
+                patienceDrainMult: effects.patienceDrainMult,
+                ticketIndex: ++ticketCounterRef.current,
+              });
         return [fresh];
       }
       return rest;
@@ -957,18 +1029,25 @@ export function BrewRushGame() {
         : EMPTY_CUP,
     );
     setActiveTab("cups");
+
+    if (completedTutorialNow) {
+      clearMistakeNotice();
+      setPhase("tutorial_done");
+    }
   }, [
     activeConfig,
     brewingLabel,
     clearMistakeNotice,
     combo,
     cup,
+    drinksServed,
     effects.autoCupSize,
     effects.comboBonusMultiplier,
     effects.hasSpecialtyMenu,
     effects.modifierSpeedBonus,
     effects.patienceDrainMult,
     effects.tipMultiplier,
+    mode,
     phase,
     progress.hapticsEnabled,
     progress.muted,
@@ -1101,33 +1180,37 @@ export function BrewRushGame() {
     [guestId, signedInUser],
   );
 
-  // Diegetic onboarding hint: shown on first 2 drinks of Level 1 or in Zen mode
+  // Diegetic onboarding hint: always on in Tutorial, Zen, and first 2 drinks of Level 1
   const showDiegeticHint =
     phase === "playing" &&
-    ((mode === "campaign" && levelNum === 1 && drinksServed < 2) || mode === "zen");
+    (mode === "tutorial" ||
+      mode === "zen" ||
+      (mode === "campaign" && levelNum === 1 && drinksServed < 2));
   const diegeticHint = useMemo(
     () => (showDiegeticHint ? getNextDiegeticHint(cup, selectedTicket) : null),
     [cup, selectedTicket, showDiegeticHint],
   );
 
+  const isRelaxedMode = mode === "zen" || mode === "tutorial";
   const formattedTime =
-    mode === "zen"
-      ? "ZEN"
-      : `${Math.floor(timeLeft / 60)}:${String(Math.ceil(timeLeft % 60)).padStart(2, "0")}`;
+    mode === "tutorial"
+      ? `${Math.min(drinksServed, TUTORIAL_GOAL)}/${TUTORIAL_GOAL}`
+      : mode === "zen"
+        ? "ZEN"
+        : `${Math.floor(timeLeft / 60)}:${String(Math.ceil(timeLeft % 60)).padStart(2, "0")}`;
 
   const goalPct =
-    mode === "zen"
-      ? 100
-      : Math.min(100, Math.round((score / activeConfig.starThresholds[0]) * 100));
+    mode === "tutorial"
+      ? Math.min(100, Math.round((drinksServed / TUTORIAL_GOAL) * 100))
+      : mode === "zen"
+        ? 100
+        : Math.min(100, Math.round((score / activeConfig.starThresholds[0]) * 100));
 
   return (
     <div
       data-cafe-theme={progress.activeTheme}
       className="cafe-theme flex min-h-dvh flex-col bg-[var(--cafe-bg)] text-[var(--cafe-ink)] transition-colors duration-300"
     >
-      {/* Non-blocking wrong-drink feedback toast */}
-      <MistakeToast notice={mistakeNotice} />
-
       {/* Slim Top HUD */}
       <header className="sticky top-0 z-30 border-b border-[var(--cafe-border)] bg-[var(--cafe-surface)]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2">
@@ -1144,9 +1227,11 @@ export function BrewRushGame() {
                 <span className="hidden rounded-md bg-[var(--cafe-mat)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--cafe-muted)] sm:inline">
                   {mode === "daily"
                     ? `Daily · ${localDateKey}`
-                    : mode === "zen"
-                      ? "Zen Mode"
-                      : `Lv.${levelNum} ${activeConfig.name}`}
+                    : mode === "tutorial"
+                      ? "Barista Tutorial"
+                      : mode === "zen"
+                        ? "Zen Mode"
+                        : `Lv.${levelNum} ${activeConfig.name}`}
                 </span>
               </div>
               <div className="flex items-center gap-2 text-[11px] font-extrabold text-amber-700">
@@ -1183,7 +1268,7 @@ export function BrewRushGame() {
               </div>
               <div
                 className={`rounded-lg px-2 py-1 text-xs font-extrabold tabular-nums ${
-                  mode === "zen"
+                  isRelaxedMode
                     ? "bg-emerald-600/15 text-emerald-700"
                     : timeLeft <= 15
                       ? "bg-red-600 text-white animate-pulse"
@@ -1277,7 +1362,7 @@ export function BrewRushGame() {
             tickets={tickets}
             selectedTicketId={effectiveSelectedTicketId}
             onSelectTicket={setSelectedTicketId}
-            isZen={mode === "zen"}
+            isZen={isRelaxedMode}
           />
         </section>
 
@@ -1294,13 +1379,17 @@ export function BrewRushGame() {
               hitStop={hitStop}
             />
 
+            {/* Non-blocking wrong-drink feedback toast: beneath the cup, above the buttons */}
+            <MistakeToast notice={mistakeNotice} />
+
             {/* Subtle shift status strip */}
             {phase === "playing" && (
               <div className="mt-2 flex items-center justify-between px-1 text-[11px] font-semibold text-[var(--cafe-muted)]">
                 <span>
                   Served: <strong className="text-[var(--cafe-ink)]">{drinksServed}</strong>
+                  {mode === "tutorial" && `/${TUTORIAL_GOAL}`}
                 </span>
-                {mode !== "zen" ? (
+                {!isRelaxedMode ? (
                   <span>
                     Walkouts:{" "}
                     <strong
@@ -1314,7 +1403,11 @@ export function BrewRushGame() {
                     </strong>
                   </span>
                 ) : (
-                  <span className="text-emerald-700 font-bold">Zen Practice · No Walkouts</span>
+                  <span className="font-bold text-emerald-700">
+                    {mode === "tutorial"
+                      ? "Tutorial · Follow highlighted ingredients"
+                      : "Zen Practice · No Walkouts"}
+                  </span>
                 )}
                 <button
                   type="button"
@@ -1346,6 +1439,7 @@ export function BrewRushGame() {
                 cup.temp !== null
               }
               hintTab={diegeticHint?.tab ?? null}
+              hintTarget={mode === "tutorial" ? (diegeticHint?.targetId ?? null) : null}
               hintText={diegeticHint?.hint ?? null}
               onSelectSize={handleSelectSize}
               onSelectTemp={handleSelectTemp}
@@ -1371,21 +1465,41 @@ export function BrewRushGame() {
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--cafe-primary)] text-white shadow-md">
                   <Flame className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <h2 className="mt-3 text-xl font-extrabold tracking-tight">
-                  Level {levelNum}: {getLevelConfig(levelNum).name}
-                </h2>
-                <p className="mt-1 text-xs font-medium text-[var(--cafe-muted)]">
-                  {getLevelConfig(levelNum).subtitle}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => startShift("campaign", levelNum)}
-                  className="mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[var(--cafe-primary)] px-6 text-base font-extrabold text-white shadow-md transition-all hover:brightness-110 active:scale-[0.97]"
-                >
-                  <Play className="h-5 w-5 fill-current" aria-hidden="true" />
-                  <span>Open Shift</span>
-                </button>
+                {!progress.tutorialCompleted ? (
+                  <>
+                    <h2 className="mt-3 text-xl font-extrabold tracking-tight">
+                      Welcome to Brew Rush
+                    </h2>
+                    <p className="mt-1 text-xs font-medium text-[var(--cafe-muted)]">
+                      Make 5 guided drinks in relaxed Zen mode — every ingredient lights up as you go.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => startShift("tutorial", 1)}
+                      className="mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 text-base font-extrabold text-white shadow-md transition-all hover:bg-emerald-700 active:scale-[0.97]"
+                    >
+                      <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+                      <span>Start Tutorial</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="mt-3 text-xl font-extrabold tracking-tight">
+                      Level {levelNum}: {getLevelConfig(levelNum).name}
+                    </h2>
+                    <p className="mt-1 text-xs font-medium text-[var(--cafe-muted)]">
+                      {getLevelConfig(levelNum).subtitle}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => startShift("campaign", levelNum)}
+                      className="mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[var(--cafe-primary)] px-6 text-base font-extrabold text-white shadow-md transition-all hover:brightness-110 active:scale-[0.97]"
+                    >
+                      <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+                      <span>Open Shift</span>
+                    </button>
+                  </>
+                )}
 
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   <button
@@ -1427,6 +1541,38 @@ export function BrewRushGame() {
                     <span className="text-emerald-700 font-bold">Cloud Sync On</span>
                   )}
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* Tutorial Complete Overlay (after 5 drinks) */}
+          {phase === "tutorial_done" && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-[var(--cafe-bg)]/85 p-4 backdrop-blur-sm">
+              <div className="animate-pop-in w-full max-w-sm rounded-3xl border-2 border-emerald-500/50 bg-[var(--cafe-surface)] p-6 text-center shadow-xl">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md">
+                  <Flame className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                  5/5 Tutorial Drinks Complete
+                </p>
+                <h2 className="mt-1 text-xl font-extrabold tracking-tight">
+                  Ready to put your skills to the test?
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => startShift("campaign", 1)}
+                  className="mt-5 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[var(--cafe-primary)] px-6 text-base font-extrabold text-white shadow-md transition-all hover:brightness-110 active:scale-[0.97]"
+                >
+                  <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+                  <span>Start campaign</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startShift("zen", 1)}
+                  className="mt-2.5 min-h-[44px] w-full rounded-xl border border-[var(--cafe-border)] bg-[var(--cafe-mat)] text-xs font-bold text-[var(--cafe-ink)] hover:border-emerald-600"
+                >
+                  Keep practicing in Zen Mode
+                </button>
               </div>
             </div>
           )}

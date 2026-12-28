@@ -24,7 +24,7 @@ export type ModifierId =
   | "sugar"
   | "whip";
 
-export type GameMode = "campaign" | "daily" | "zen";
+export type GameMode = "campaign" | "daily" | "zen" | "tutorial";
 export type ThemeId = "cozy_wood" | "matcha_minimal" | "night_espresso";
 export type StationTab = "cups" | "brewers" | "milk_ice" | "syrups";
 
@@ -134,6 +134,7 @@ export interface PlayerProgress {
   unlockedThemes: ThemeId[];
   activeTheme: ThemeId;
   dailyCompleted: Record<string, { score: number; accuracy: number; drinksServed: number }>;
+  tutorialCompleted: boolean;
   muted: boolean;
   hapticsEnabled: boolean;
 }

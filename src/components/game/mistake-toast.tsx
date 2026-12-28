@@ -27,16 +27,16 @@ export function MistakeToast({ notice }: MistakeToastProps) {
       key={notice.id}
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 top-14 z-40 flex justify-center px-3 md:top-16"
+      className="pointer-events-none mt-2 w-full"
     >
       <div
-        className={`animate-pop-in relative w-full max-w-md overflow-hidden rounded-2xl border-2 px-3.5 py-2.5 shadow-lg backdrop-blur-md ${
+        className={`animate-pop-in relative w-full overflow-hidden rounded-xl border-2 px-3 py-2 shadow-md ${
           isMiss
             ? "border-red-500/70 bg-red-950/92 text-red-50"
             : "border-amber-500/70 bg-amber-950/92 text-amber-50"
         }`}
       >
-        <div className="flex items-start gap-2.5">
+        <div className="flex items-start gap-2">
           {isMiss ? (
             <AlertCircle
               className="mt-0.5 h-4 w-4 shrink-0 text-red-300"

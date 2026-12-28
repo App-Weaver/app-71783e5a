@@ -54,7 +54,7 @@ export function TicketQueue({
             role="option"
             aria-selected={selected}
             onClick={() => onSelectTicket(ticket.id)}
-            className={`snap-start relative flex min-w-[162px] max-w-[196px] shrink-0 flex-col justify-between rounded-xl border-2 p-2.5 text-left transition-all duration-150 active:scale-[0.98] ${
+            className={`animate-ticket-pop snap-start relative flex min-w-[162px] max-w-[196px] shrink-0 flex-col justify-between rounded-xl border-2 p-2.5 text-left transition-all duration-150 active:scale-[0.98] ${
               selected
                 ? "border-[var(--cafe-primary)] bg-[var(--cafe-surface)] shadow-md ring-2 ring-[var(--cafe-primary)]/25"
                 : "border-[var(--cafe-border)] bg-[var(--cafe-surface)]/85 hover:border-[var(--cafe-primary)]/50"
